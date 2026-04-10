@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{% if existing_review %}Редактировать отзыв{% else %}Добавить отзыв{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-body p-4 p-md-5">
+                <h2 class="fw-bold mb-1">{{ ad.title }}</h2>
+                <p class="text-muted mb-4">{{ ad.city.name }} • {% if ad.price == 0 %}Бесплатно{% else %}{{ ad.price }} ₸{% endif %}</p>
+
+                <h4 class="fw-bold mb-4">{% if existing_review %}Редактировать отзыв{% else %}Добавить отзыв{% endif %}</h4>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if review_form.non_field_errors %}
+                        <div class="alert alert-danger">{{ review_form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Ваша оценка</label>
+                        {% for radio in review_form.rating %}
+                            <div class="form-check">
+                                {{ radio.tag }}
+                                <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                            </div>
+                        {% endfor %}
+                        {% for error in review_form.rating.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ review_form.comment.id_for_label }}" class="form-label fw-bold">Комментарий</label>
+                        {{ review_form.comment }}
+                        {% for error in review_form.comment.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger px-5">Сохранить</button>
+                        <a href="{% url 'ad_detail' ad.uuid %}" class="btn btn-outline-secondary px-5">Отмена</a>
+                    </div>
+                </form>
+
+                {% if avg_rating %}
+                    <hr class="my-4">
+                    <p class="text-muted mb-0">Текущая средняя оценка автора по этому объявлению: {{ avg_rating|floatformat:1 }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
